@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>통합 콘텐츠 허브</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 16px 16px 40px; }
+
+    .top-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .site-title { font-size: 17px; font-weight: 900; letter-spacing: -0.3px; }
+    .search-box {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      background: #f9fafb;
+      min-width: 220px;
+    }
+    .search-box:focus { background: #fff; border-color: var(--primary); outline: none; }
+
+    .branch-bar { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .branch-bar::-webkit-scrollbar { display: none; }
+    .branch-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .branch-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 860px) {
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    }
+
+    .hub-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #f3f4f6;
+      cursor: pointer;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-empty {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .meta-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .branch-tag { color: var(--primary); }
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-summary {
+      font-size: 12px;
+      color: #374151;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 46px;
+    }
+    .card-btns { margin-top: auto; display: flex; gap: 6px; padding-top: 4px; }
+    .go-origin-btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px;
+      border-radius: 8px;
+    }
+    .go-origin-btn:hover { opacity: 0.92; }
+    .detail-btn {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .stage {
+      position: relative;
+      background: #111827;
+      min-height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage img { width: 100%; max-height: 380px; object-fit: contain; background: #fff; display: block; }
+    .stage iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
+    .arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(17, 24, 39, 0.75);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .arrow-l { left: 10px; }
+    .arrow-r { right: 10px; }
+    .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .summary-full {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top-box">
+      <div class="top-row">
+        <h1 class="site-title">통합 콘텐츠 허브</h1>
+        <input class="search-box" id="searchBox" type="search" placeholder="제목·요약 검색..." oninput="renderGrid()" />
+      </div>
+      <nav class="branch-bar" id="branchBar"></nav>
+    </header>
+
+    <main class="grid" id="hubGrid"></main>
+  </div>
+
+  <div class="modal-backdrop" id="hubModal" onclick="if(event.target.id==='hubModal')closeHubModal()">
+    <div class="modal-box">
+      <div class="stage">
+        <button class="arrow arrow-l" type="button" onclick="stepSlide(-1)">◀</button>
+        <div id="stageInner" style="width:100%;display:flex;align-items:center;justify-content:center;"></div>
+        <button class="arrow arrow-r" type="button" onclick="stepSlide(1)">▶</button>
+      </div>
+      <div class="modal-body">
+        <div class="meta-line" id="mMeta"></div>
+        <h2 style="font-size:16px;font-weight:900;" id="mTitle"></h2>
+        <div class="summary-full" id="mSummary"></div>
+        <div class="card-btns">
+          <a class="go-origin-btn" id="mOriginBtn" href="#" target="_blank" rel="noopener noreferrer">원본 글 바로가기</a>
+          <button class="detail-btn" id="mCopyBtn" type="button">링크 복사</button>
+          <button class="detail-btn" type="button" onclick="closeHubModal()">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // '통합허브' 탭을 웹에 게시(.csv)한 주소를 넣으세요.
+    const HUB_CSV_URL = ""; // '통합허브' 탭 웹에 게시(.csv) URL
+const INQUIRY_WEBHOOK_URL = "https://script.google.com/macros/s/여기에_본인_웹앱_URL/exec";
+const AD_SLOT_COUNT = 8; // 8~12개 중 원하는 배너 칸 수
+    const BRANCHES = ["전체", "1호점", "2호점", "3호점", "4호점", "5호점", "6호점"];
+
+    let items = [
+      {
+        branch: "3호점",
+        platform: "네이버블로그",
+        title: "집에서 간편하게 만드는 국물요리 & 밑반찬 요약",
+        desc: "바쁜 날에도 15분 내외로 완성할 수 있는 핵심 조리 순서와 재료 팁을 요약했습니다. 자세한 레시피와 사진은 원본 글에서 확인하세요.",
+        url: "https://blog.naver.com",
+        registered_at: "2026.12.01",
+        video_url: "",
+        image_url: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&auto=format&fit=crop"
+      },
+      {
+        branch: "4호점",
+        platform: "워드프레스",
+        title: "수납 고민 덜어주는 공간별 정리 아이디어",
+        desc: "자주 쓰는 물건의 동선을 짧게 두고 공간을 넓게 쓰는 핵심 포인트를 모았습니다. 전체 구성은 원본 페이지에서 보실 수 있습니다.",
+        url: "https://infostoriz.com",
+        registered_at: "2026.12.01",
+        video_url: "",
+        image_url: "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&auto=format&fit=crop"
+      }
+    ];
+
+    let activeBranch = "전체";
+    let slides = [];
+    let slideIdx = 0;
+
+    function renderBranches() {
+      const bar = document.getElementById("branchBar");
+      bar.innerHTML = "";
+      BRANCHES.forEach(b => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "branch-btn" + (b === activeBranch ? " active" : "");
+        btn.textContent = b;
+        btn.onclick = () => {
+          activeBranch = b;
+          renderBranches();
+          renderGrid();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function ytEmbed(url) {
+      if (!url) return "";
+      try {
+        const u = new URL(url);
+        if (u.pathname.includes("/shorts/")) return `https://www.youtube.com/embed/${u.pathname.split("/shorts/")[1].split("/")[0]}`;
+        if (u.hostname.includes("youtu.be")) return `https://www.youtube.com/embed/${u.pathname.replace("/", "")}`;
+        const v = u.searchParams.get("v");
+        if (v) return `https://www.youtube.com/embed/${v}`;
+      } catch (e) {}
+      return "";
+    }
+
+    function renderGrid() {
+      const kw = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+      const filtered = items.filter(it => {
+        if (activeBranch !== "전체" && (it.branch || "").trim() !== activeBranch) return false;
+        if (kw && !`${it.title} ${it.desc} ${it.branch} ${it.platform}`.toLowerCase().includes(kw)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById("hubGrid");
+      grid.innerHTML = "";
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:#6b7280;">등록된 글이 없습니다.</div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const imgs = (item.image_url || "").split(/[,\n|]/).map(s => s.trim()).filter(u => /^https?:\/\//i.test(u));
+        const card = document.createElement("article");
+        card.className = "hub-card";
+        card.innerHTML = `
+          <div class="thumb" onclick='openHubModal(${JSON.stringify(item).replace(/'/g, "&#39;")})'>
+            ${imgs[0] ? `<img src="${imgs[0].replace(/"/g, "&quot;")}" alt="" loading="lazy" />` : `<div class="thumb-empty">미리보기</div>`}
+          </div>
+          <div class="meta-line">
+            <span class="branch-tag">${item.branch || "1호점"}</span>
+            <span>${item.platform || ""}</span>
+          </div>
+          <div class="card-title">${escapeHtml(item.title || "")}</div>
+          <div class="card-summary">${escapeHtml(item.desc || "")}</div>
+          <div class="card-btns">
+            <a class="go-origin-btn" href="${escapeAttr(item.url || "#")}" target="_blank" rel="noopener noreferrer">바로가기</a>
+            <button class="detail-btn" type="button" onclick='openHubModal(${JSON.stringify(item).replace(/'/g, "&#39;")})'>요약</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openHubModal(item) {
+      slides = [];
+      const imgs = (item.image_url || "").split(/[,\n|]/).map(s => s.trim()).filter(u => /^https?:\/\//i.test(u));
+      imgs.forEach(src => slides.push({ type: "image", src }));
+      const vid = ytEmbed(item.video_url);
+      if (vid) slides.push({ type: "video", src: vid });
+      if (!slides.length) slides.push({ type: "empty" });
+
+      slideIdx = 0;
+      document.getElementById("mMeta").innerHTML = `<span class="branch-tag">${item.branch || ""} · ${item.platform || ""}</span><span>${item.registered_at || ""}</span>`;
+      document.getElementById("mTitle").textContent = item.title || "";
+      document.getElementById("mSummary").textContent = item.desc || item.title || "";
+      document.getElementById("mOriginBtn").href = item.url || "#";
+      document.getElementById("mCopyBtn").onclick = async () => {
+        try { await navigator.clipboard.writeText(`${item.title}\n${item.url}`); } catch (e) {}
+        alert("원본 글 링크가 복사되었습니다.");
+      };
+
+      renderSlide();
+      document.getElementById("hubModal").classList.add("open");
+    }
+
+    function renderSlide() {
+      const cur = slides[slideIndex] || { type: "empty" };
+      const inner = document.getElementById("stageInner");
+      if (cur.type === "video") {
+        inner.innerHTML = `<iframe src="${cur.src}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      } else if (cur.type === "image") {
+        inner.innerHTML = `<img src="${escapeAttr(cur.src)}" alt="슬라이드" />`;
+      } else {
+        inner.innerHTML = `<div style="color:#fff;padding:40px;font-size:13px;">등록된 이미지/영상이 없습니다.</div>`;
+      }
+    }
+
+    function stepSlide(d) {
+      if (slides.length <= 1) return;
+      slideIdx = (slideIdx + d + slides.length) % slides.length;
+      renderSlide();
+    }
+
+    function closeHubModal() {
+      document.getElementById("stageInner").innerHTML = "";
+      document.getElementById("hubModal").classList.remove("open");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function escapeAttr(s) {
+      return String(s).replace(/"/g, "&quot;");
+    }
+
+    function parseCSV(text) {
+      const lines = text.trim().split(/\r?\n/);
+      if (lines.length < 2) return [];
+      const headers = splitLine(lines[0]).map(h => h.trim().toLowerCase());
+      return lines.slice(1).map(line => {
+        const cols = splitLine(line);
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = (cols[i] || "").trim(); });
+        return obj;
+      }).filter(r => r.title && r.url).reverse();
+    }
+
+    function splitLine(line) {
+      const out = [];
+      let cur = "", q = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (q && line[i + 1] === '"') { cur += '"'; i++; } else { q = !q; }
+        } else if (ch === "," && !q) {
+          out.push(cur); cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur);
+      return out;
+    }
+
+    async function init() {
+      renderBranches();
+      renderGrid();
+      if (HUB_CSV_URL) {
+        try {
+          const sep = HUB_CSV_URL.includes("?") ? "&" : "?";
+          const res = await fetch(`${HUB_CSV_URL}${sep}t=${Date.now()}`);
+          const parsed = parseCSV(await res.text());
+          if (parsed.length) {
+            items = parsed;
+            renderGrid();
+          }
+        } catch (e) {}
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
