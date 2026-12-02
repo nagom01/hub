@@ -213,6 +213,141 @@
       white-space: pre-wrap;
       line-height: 1.6;
     }
+<!-- 하단 SNS 버튼 바로 위: 광고·제휴 배너 8~12개 + 제휴·광고 문의 -->
+  <div style="padding: 0 16px;">
+    <section class="ad-partner-section" aria-label="제휴 및 광고 배너">
+      <div class="ad-partner-head">
+        <div class="ad-partner-title">
+          🤝 제휴 · 파트너 배너 <span class="ad-tag">AD · 제휴</span>
+        </div>
+        <button class="ad-inq-open-btn" type="button" onclick="openAdModal()">
+          ✉️ 제휴·광고 문의하기
+        </button>
+      </div>
+      <div class="ad-banner-grid" id="adBannerGrid"></div>
+    </section>
+  </div>
+
+  <!-- 제휴·광고 문의 접수 모달 -->
+  <div class="modal-backdrop" id="adInquiryModal" onclick="if(event.target.id==='adInquiryModal')closeAdModal()">
+    <div class="modal-box">
+      <div class="modal-body">
+        <div class="modal-meta">파트너십 · 배너 입점 안내</div>
+        <div class="modal-title">✉️ 제휴 · 광고 문의하기</div>
+        <p style="font-size:12.5px;color:#4b5563;line-height:1.5;">
+          배너 입점, 렌탈·공구 제휴, 콘텐츠 협찬 문의를 남겨주시면 확인 후 빠르게 회신드리겠습니다.
+        </p>
+        <form id="adInqForm" onsubmit="submitAdInquiry(event)" style="display:flex;flex-direction:column;gap:8px;">
+          <input class="form-input" id="adCompany" type="text" placeholder="업체명 또는 담당자명 *" required />
+          <input class="form-input" id="adContact" type="text" placeholder="연락처 (휴대폰 또는 이메일) *" required />
+          <select class="form-input" id="adType">
+            <option value="하단 제휴 배너 입점">하단 제휴 배너 입점</option>
+            <option value="렌탈·공구 상품 제휴">렌탈·공구 상품 제휴</option>
+            <option value="블로그·SNS 통합 홍보 협찬">블로그·SNS 통합 홍보 협찬</option>
+            <option value="기타 제휴 문의">기타 제휴 문의</option>
+          </select>
+          <textarea class="form-textarea" id="adMemo" placeholder="문의 내용을 간단히 적어주세요 *" required></textarea>
+          <button class="submit-btn" id="adSubmitBtn" type="submit">제휴·광고 문의 접수하기</button>
+        </form>
+        <div class="modal-meta" id="adInqStatus" style="text-align:center;color:#059669;font-weight:700;"></div>
+        <button class="modal-close" type="button" onclick="closeAdModal()">닫기</button>
+      </div>
+    </div>
+  </div>
+
+/* 하단 SNS 버튼 위 광고·제휴 배너 섹션 (모바일 2열 / PC 4열, 8~12개) */
+    .ad-partner-section {
+      max-width: 1200px;
+      margin: 0 auto 22px;
+      padding: 16px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+    }
+    .ad-partner-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .ad-partner-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ad-tag {
+      font-size: 10px;
+      font-weight: 800;
+      background: #f3f4f6;
+      color: #6b7280;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .ad-inq-open-btn {
+      border: 1px solid #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ad-inq-open-btn:hover {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .ad-banner-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 860px) {
+      .ad-banner-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+    .ad-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 68px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #f9fafb;
+      overflow: hidden;
+      text-decoration: none;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .ad-slot:hover {
+      border-color: #2563eb;
+      transform: translateY(-1px);
+    }
+    .ad-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 7px;
+      display: block;
+    }
+    .ad-slot.empty-slot {
+      border-style: dashed;
+      color: #6b7280;
+      font-size: 11.5px;
+      background: #f8fafc;
+    }
   </style>
 </head>
 <body>
@@ -250,10 +385,106 @@
 
   <script>
     // '통합허브' 탭을 웹에 게시(.csv)한 주소를 넣으세요.
-    const HUB_CSV_URL = ""; // '통합허브' 탭 웹에 게시(.csv) URL
-const INQUIRY_WEBHOOK_URL = "https://script.google.com/macros/s/여기에_본인_웹앱_URL/exec";
+    const HUB_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSqU8LOOrPb-hBaowrPSdwkDg3yKostqvR0wSHBZIHlYoFGT0G0lDSuxk8yX9ORkFgsQGWwEE_UVNHH/pub?gid=0&single=true&output=csv"; // '통합허브' 탭 웹에 게시(.csv) URL
+const INQUIRY_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyd3NUB4KuxRKxyt31njlmWKgPc5f6f7BSUvqyj77XDC03RgLVEUbXPW9XJAhzIa7hbHg/exec";
 const AD_SLOT_COUNT = 8; // 8~12개 중 원하는 배너 칸 수
     const BRANCHES = ["전체", "1호점", "2호점", "3호점", "4호점", "5호점", "6호점"];
+
+const AD_SLOT_COUNT = 8; // 8~12개 중 원하는 칸 수로 변경 가능 (예: 8 또는 12)
+
+    function renderAdBanners(list) {
+      const grid = document.getElementById("adBannerGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      const items = Array.isArray(list) ? list.slice(0, 12) : [];
+      const totalSlots = Math.max(AD_SLOT_COUNT, items.length);
+
+      for (let i = 0; i < totalSlots; i++) {
+        const ad = items[i];
+        if (ad && (ad.image_url || ad.title)) {
+          const a = document.createElement(ad.link_url ? "a" : "div");
+          a.className = "ad-slot";
+          if (ad.link_url) {
+            a.href = ad.link_url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer sponsored";
+          } else {
+            a.onclick = openAdModal;
+          }
+          if (ad.image_url && /^https?:\/\//i.test(ad.image_url)) {
+            a.innerHTML = `<img src="${ad.image_url.replace(/"/g, "&quot;")}" alt="${(ad.title || "제휴 배너").replace(/"/g, "&quot;")}" loading="lazy" />`;
+          } else {
+            a.textContent = ad.title;
+          }
+          grid.appendChild(a);
+        } else {
+          const slot = document.createElement("div");
+          slot.className = "ad-slot empty-slot";
+          slot.textContent = `제휴·광고 배너 ${i + 1} (입점 문의)`;
+          slot.onclick = openAdModal;
+          grid.appendChild(slot);
+        }
+      }
+    }
+
+    function openAdModal() {
+      document.getElementById("adInqStatus").textContent = "";
+      document.getElementById("adInquiryModal").classList.add("open");
+    }
+
+    function closeAdModal() {
+      document.getElementById("adInquiryModal").classList.remove("open");
+    }
+
+    async function submitAdInquiry(e) {
+      e.preventDefault();
+      const company = document.getElementById("adCompany").value.trim();
+      const contact = document.getElementById("adContact").value.trim();
+      const adType = document.getElementById("adType").value;
+      const memo = document.getElementById("adMemo").value.trim();
+      const st = document.getElementById("adInqStatus");
+      const btn = document.getElementById("adSubmitBtn");
+
+      btn.disabled = true;
+      st.textContent = "문의를 접수하는 중입니다...";
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "ad_inquiry",
+            company,
+            contact,
+            adType,
+            memo
+          })
+        });
+        document.getElementById("adInqForm").reset();
+        st.textContent = "제휴·광고 문의가 정상 접수되었습니다! 확인 후 연락드리겠습니다.";
+      } catch (err) {
+        st.style.color = "#dc2626";
+        st.textContent = "접수 중 오류가 발생했습니다. 다시 시도해 주세요.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadAdBanners() {
+      renderAdBanners([]);
+      if (typeof APPS_SCRIPT_URL === "undefined" || !APPS_SCRIPT_URL) return;
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?type=banners`);
+        const json = await res.json();
+        if (json && json.ok && Array.isArray(json.banners)) {
+          renderAdBanners(json.banners);
+        }
+      } catch (e) {}
+    }
+
+    loadAdBanners();
 
     let items = [
       {
